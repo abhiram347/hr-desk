@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HR Desk – Interviews &amp; Call Logs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1f8f7;--card:#fff;--ink:#12302d;--mute:#5d7471;--line:#d9e8e5;--pri:#0d9488;--pri2:#0284c7;--ok:#12a36b;--warn:#e8890c;--bad:#d9455f;--chip:#e2f5f2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1716;--card:#162321;--ink:#e6f4f2;--mute:#92aeaa;--line:#25403c;--pri:#2dd4bf;--pri2:#38bdf8;--chip:#1a3532}}
+:root[data-theme="dark"]{--bg:#0e1716;--card:#162321;--ink:#e6f4f2;--mute:#92aeaa;--line:#25403c;--pri:#2dd4bf;--pri2:#38bdf8;--chip:#1a3532}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padding:20px 16px 56px}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px}
+header .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{margin:0;font-size:22px}
+header p{margin:2px 0 0;opacity:.85;font-size:13px}
+.me{display:flex;align-items:center;gap:8px;font-size:13px}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.me select{width:auto;background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.4)}
+select{background-color:var(--chip);border-color:var(--pri);font-weight:600;cursor:pointer;accent-color:var(--pri)}select:focus{outline:2px solid var(--pri2);outline-offset:1px}select option{background:var(--card);color:var(--ink)}select option:checked,select option:hover{background:var(--pri);color:#fff}
+main{margin-top:-38px;padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(40,40,90,.06)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;background:var(--card);padding:5px;border-radius:14px;border:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;color:var(--mute);padding:10px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{font-size:12px;color:var(--mute);font-weight:600;display:block;margin-bottom:3px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+.btn.ghost{background:var(--chip);color:var(--pri)}
+.btn.sm{padding:6px 10px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.item h3{margin:0;font-size:16px}
+.meta{color:var(--mute);font-size:13px;margin-top:2px}
+.chip{display:inline-block;background:var(--chip);color:var(--pri);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
+.chip.today{background:var(--warn);color:#fff}.chip.tom{background:var(--pri);color:#fff}
+.chip.done{background:var(--ok);color:#fff}.chip.cancel{background:var(--bad);color:#fff}
+.alert{border-left:5px solid var(--warn);background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:8px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.alert.tom{border-left-color:var(--pri)}
+.stats{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.stat{flex:1;min-width:110px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--pri)}
+.stat span{font-size:12px;color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:20px}
+.live{font-size:12px;opacity:.9}
+.hide{display:none}
+.login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}.login .card{max-width:340px;text-align:center;margin:0}.login.hide{display:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;z-index:9}
+</style>
+</head>
+<body>
+<div id="login" class="login"><div class="card"><h1>📋 HR Desk</h1><p class="meta">Sign in with your company Google account</p><button class="btn" id="signin">Sign in with Google</button><p id="lerr" class="meta" style="color:var(--bad)"></p></div></div>
+<header><div class="wrap">
+  <div><h1>📋 HR Desk</h1><p>Interviews &amp; call logs · <span class="live" id="live">connecting…</span></p></div>
+  <div class="me"><span>I’m</span><select id="me"></select><button class="btn ghost sm" id="signout">Sign out</button></div>
+</div></header>
+
+<main class="wrap">
+  <div id="alerts"></div>
+  <div class="stats" id="stats"></div>
+  <div class="tabs">
+    <button data-t="iv" class="on">Interviews</button>
+    <button data-t="cl">Call logs</button>
+    <button data-t="rc">Recordings</button>
+    <button data-t="rm">Reminders</button>
+  </div>
+
+  <section id="iv">
+    <div class="card">
+      <div class="grid">
+        <div><label>Candidate</label><input id="i_c" placeholder="Candidate name"></div>
+        <div><label>Role</label><input id="i_r" placeholder="Position"></div>
+        <div><label>HR</label><select id="i_h"></select></div>
+        <div><label>Location</label><input id="i_l" placeholder="Office / Meet link"></div>
+        <div><label>Date</label><input id="i_d" type="date"></div>
+        <div><label>Time</label><input id="i_t" type="time"></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="i_add">Add interview</button></div>
+    </div>
+    <div class="row" style="margin-bottom:6px"><label style="margin:0">Show</label>
+      <select id="i_f" style="width:auto"></select></div>
+    <div id="i_list"></div>
+  </section>
+
+  <section id="cl" class="hide">
+    <div class="card">
+      <div class="grid">
+        <div><label>Candidate</label><input id="c_n" placeholder="Candidate name"></div>
+        <div><label>Phone</label><input id="c_p" type="tel" placeholder="Phone number"></div>
+        <div><label>HR</label><select id="c_h"></select></div>
+        <div><label>Outcome</label><select id="c_o"><option>Connected</option><option>No answer</option><option>Call back</option><option>Not interested</option><option>Interview fixed</option></select></div>
+      </div>
+      <div style="margin-top:10px"><label>Notes</label><textarea id="c_t" rows="2" placeholder="What was discussed?"></textarea></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="c_add">Save call log</button></div>
+    </div>
+    <div id="c_list"></div>
+  </section>
+
+  <section id="rc" class="hide">
+    <div class="card">
+      <p class="meta" style="margin-top:0">🎙 Calls between 10:00 AM and 6:30 PM are recorded by your phone or calling system into <b>your own Google Drive</b>. Paste the Drive link here so the team can find and play it by HR, day, date and time. Entries disappear automatically after 30 days.</p>
+      <div class="grid">
+        <div><label>Candidate</label><input id="r_c" placeholder="Candidate name"></div>
+        <div><label>HR</label><select id="r_h"></select></div>
+        <div><label>Call date &amp; time</label><input id="r_at" type="datetime-local"></div>
+        <div><label>Drive link</label><input id="r_l" placeholder="https://drive.google.com/…"></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="r_add">Save recording</button></div>
+    </div>
+    <div class="card"><div class="grid">
+      <div><label>HR</label><select id="r_fh"></select></div>
+      <div><label>Day</label><select id="r_fw"><option value="">Any day</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></div>
+      <div><label>Date</label><input id="r_fd" type="date"></div>
+    </div></div>
+    <div id="r_list"></div>
+  </section>
+
+  <section id="rm" class="hide">
+    <div class="card">
+      <h3 style="margin-top:0">📱 Phone pop-up reminders</h3>
+      <p class="meta">Download a calendar file with alerts <b>1 day before</b> and <b>2 hours before</b> on the interview day. Open it on your phone and it goes into your calendar, which pops up even when this page is closed.</p>
+      <div class="row"><button class="btn" id="ics_me">Add my interviews to calendar</button>
+      <button class="btn ghost" id="ics_all">All HR interviews</button></div>
+      <p class="meta">The calendar file also imports into <b>Google Calendar</b> (calendar.google.com → Settings → Import).</p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <h3>📊 Google Sheets</h3>
+      <p class="meta">Download as CSV, then open in Google Sheets (File → Import).</p>
+      <div class="row"><button class="btn ghost" id="csv_iv">Interviews → Sheets</button><button class="btn ghost" id="csv_cl">Call logs → Sheets</button></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <h3>🔔 Browser alerts</h3>
+      <p class="meta">While this page is open (phone or computer), you’ll get a pop-up for your interviews tomorrow and today.</p>
+      <button class="btn ghost" id="notif">Enable notifications</button>
+    </div>
+  </section>
+</main>
+<div class="toast hide" id="toast"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBublxCJeDhSCuOuEw_np2RuaNMcxCVGUY",authDomain:"hr-desk-8b151.firebaseapp.com",projectId:"hr-desk-8b151",storageBucket:"hr-desk-8b151.firebasestorage.app",messagingSenderId:"1030556766567",appId:"1:1030556766567:web:65776f47d5bf8bb6721fc2"});
+const auth=getAuth(app),fs=getFirestore(app);
+const ALLOWED=["abhiram@creenciaindia.com","amar@creenciainda.com","sara@creenciaindia.com","saurev@creenciaindia.com","nandini@creenciaindia.com","febin@creenciaindia.com","sony@creenciaindia.com","vinyl@creenciaindia.com"];
+const makeDb=()=>({collection:n=>({
+  doc:id=>{const r=id?doc(fs,n,id):doc(collection(fs,n));return{id:r.id,set:v=>setDoc(r,v),update:v=>updateDoc(r,v),delete:()=>deleteDoc(r)}},
+  onSnapshot:(cb,er)=>onSnapshot(collection(fs,n),x=>cb({docs:x.docs}),er)})});
+const dl=(name,data,type)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()};
+const HR=["Vinyl","Nandini","Abhiram","Saurev","Sony","Febin","Amar","Sara"];
+const $=id=>document.getElementById(id);
+let me="",ivs=[],cls=[],db=null;
+try{me=localStorage.getItem("hr_me")||""}catch(e){}
+const opts=(sel,all)=>{sel.innerHTML=(all?'<option value="">Everyone</option>':'')+HR.map(n=>`<option>${n}</option>`).join('')};
+["me","i_h","c_h"].forEach(i=>opts($(i)));opts($("i_f"),true);
+if(!HR.includes(me))me=HR[0];
+$("me").value=me;$("i_h").value=me;$("c_h").value=me;
+$("me").onchange=e=>{me=e.target.value;try{localStorage.setItem("hr_me",me)}catch(x){}$("i_h").value=me;$("c_h").value=me;render()};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  ["iv","cl","rc","rm"].forEach(s=>$(s).classList.toggle("hide",s!==b.dataset.t))});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.remove("hide");setTimeout(()=>t.classList.add("hide"),2600)};
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const dayDiff=s=>{const [y,m,d]=s.split("-").map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-t)/864e5)};
+const fmtD=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"})};
+const fmtT=t=>{if(!t)return"";const [h,m]=t.split(":").map(Number);return (h%12||12)+":"+pad(m)+" "+(h<12?"AM":"PM")};
+
+function render(){renderRec();
+  const act=ivs.filter(i=>i.status==="Scheduled");
+  const td=act.filter(i=>dayDiff(i.date)===0),tm=act.filter(i=>dayDiff(i.date)===1);
+  $("alerts").innerHTML=[...td.map(i=>[i,"Today","alert"]),...tm.map(i=>[i,"Tomorrow","alert tom"])]
+    .sort((a,b)=>(a[0].hr===me?0:1)-(b[0].hr===me?0:1)).map(([i,w,c])=>
+    `<div class="${c}"><b>${w}</b> · ${esc(i.candidate)} (${esc(i.role)}) at ${fmtT(i.time)} · ${esc(i.location)} · HR: ${esc(i.hr)}${i.hr===me?" ⭐ yours":""}</div>`).join("");
+  $("stats").innerHTML=[[act.length,"Upcoming"],[td.length,"Today"],[tm.length,"Tomorrow"],[cls.length,"Calls logged"]]
+    .map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  const f=$("i_f").value;
+  const list=ivs.filter(i=>!f||i.hr===f).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  $("i_list").innerHTML=list.length?list.map(i=>{
+    const d=dayDiff(i.date),ch=i.status!=="Scheduled"?`<span class="chip ${i.status==="Done"?"done":"cancel"}">${i.status}</span>`:
+      d===0?'<span class="chip today">Today</span>':d===1?'<span class="chip tom">Tomorrow</span>':d<0?'<span class="chip">Past</span>':'';
+    return `<div class="item"><div><h3>${esc(i.candidate)} <span class="meta">· ${esc(i.role)}</span></h3>
+    <div class="meta">📅 ${fmtD(i.date)} · 🕐 ${fmtT(i.time)} · 📍 ${esc(i.location)}</div>
+    <div class="meta">HR: <b>${esc(i.hr)}</b> ${ch}</div></div>
+    <div class="row"><button class="btn ghost sm" data-a="ics" data-id="${i.id}">📱 Remind</button>
+    <button class="btn ghost sm" data-a="Done" data-id="${i.id}">Done</button>
+    <button class="btn ghost sm" data-a="Cancelled" data-id="${i.id}">Cancel</button>
+    <button class="btn ghost sm" data-a="del" data-id="${i.id}">🗑</button></div></div>`}).join(""):'<div class="empty">No interviews yet. Add the first one above.</div>';
+  $("c_list").innerHTML=cls.length?[...cls].sort((a,b)=>b.at.localeCompare(a.at)).map(c=>
+    `<div class="item"><div><h3>${esc(c.name)} <span class="chip">${esc(c.outcome)}</span></h3>
+    <div class="meta">📞 ${esc(c.phone)||"–"} · HR: <b>${esc(c.hr)}</b> · ${new Date(c.at).toLocaleString()}</div>
+    ${c.notes?`<div class="meta">${esc(c.notes)}</div>`:""}</div>
+    <button class="btn ghost sm" data-a="cdel" data-id="${c.id}">🗑</button></div>`).join(""):'<div class="empty">No calls logged yet.</div>';
+}
+$("i_f").onchange=render;
+let recs=[];
+opts($("r_h"));opts($("r_fh"),true);$("r_h").value=me;
+{const n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());$("r_at").value=n.toISOString().slice(0,16)}
+["r_fh","r_fw","r_fd"].forEach(i=>$(i).onchange=renderRec);
+const inWin=m=>{const t=new Date(m),x=t.getHours()*60+t.getMinutes();return x>=600&&x<=1110};
+function renderRec(){
+  const h=$("r_fh").value,d=$("r_fd").value,w=$("r_fw").value;
+  const l=recs.filter(r=>(!h||r.hr===h)&&(!d||ymd(new Date(r.at))===d)&&(w===""||new Date(r.at).getDay()===+w)).sort((a,b)=>b.at.localeCompare(a.at));
+  $("r_list").innerHTML=l.length?l.map(r=>{const t=new Date(r.at),left=Math.max(0,30-Math.floor((Date.now()-t)/864e5));
+    return `<div class="item"><div><h3>🎙 ${esc(r.candidate)}</h3><div class="meta">HR: <b>${esc(r.hr)}</b> · ${t.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"})} · ${t.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} ${inWin(r.at)?"":'<span class="chip cancel">Outside 10–6:30</span>'}</div><div class="meta">Auto-removes in ${left} day(s)</div></div><div class="row">${/^https:\/\//.test(r.link)?`<a class="btn sm" href="${esc(r.link)}" target="_blank" rel="noopener">▶ Play</a>`:""}<button class="btn ghost sm" data-rd="${esc(r.id)}">🗑</button></div></div>`}).join(""):'<div class="empty">No recordings in the last 30 days.</div>'}
+$("r_add").onclick=async()=>{
+  const v={candidate:$("r_c").value.trim(),hr:$("r_h").value,link:$("r_l").value.trim(),at:new Date($("r_at").value).toISOString()};
+  if(!v.candidate||!/^https:\/\//.test(v.link))return toast("Add candidate and a https:// Drive link");
+  if(!db)return toast("Not connected yet");
+  try{const r=db.collection("recordings").doc();v.id=r.id;await r.set(v);["r_c","r_l"].forEach(i=>$(i).value="");toast("Recording saved")}
+  catch(err){toast("Could not save: "+(err.message||err.code||"error"))}
+};
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-rd]");if(!b||!db)return;
+  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Sure?";setTimeout(()=>{b.dataset.sure="";b.textContent="🗑"},3000);return}
+  try{await db.collection("recordings").doc(b.dataset.rd).delete()}catch(x){toast("Could not delete")}});
+function csv(name,head,rows){
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const data=[head,...rows].map(r=>r.map(q).join(",")).join("\n");
+  dl(name,data,"text/csv");toast("Saved – import it in Google Sheets")}
+$("csv_iv").onclick=()=>csv("interviews.csv",["Candidate","Role","HR","Location","Date","Time","Status"],ivs.map(i=>[i.candidate,i.role,i.hr,i.location,i.date,i.time,i.status]));
+$("csv_cl").onclick=()=>csv("call-logs.csv",["Candidate","Phone","HR","Outcome","Notes","When"],cls.map(c=>[c.name,c.phone,c.hr,c.outcome,c.notes,c.at]));
+
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-a]");if(!b||!db)return;
+  const a=b.dataset.a,id=b.dataset.id;
+  try{
+    if(a==="del"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Sure?";setTimeout(()=>{b.dataset.sure="";b.textContent="🗑"},3000);return}
+      await db.collection("interviews").doc(id).delete()}
+    else if(a==="cdel"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Sure?";setTimeout(()=>{b.dataset.sure="";b.textContent="🗑"},3000);return}
+      await db.collection("calls").doc(id).delete()}
+    else if(a==="ics")saveIcs([ivs.find(i=>i.id===id)]);
+    else if(a==="Done"||a==="Cancelled")await db.collection("interviews").doc(id).update({status:a});
+  }catch(err){toast("Could not save: "+(err.message||err.code||"error"))}
+});
+
+$("i_add").onclick=async()=>{
+  const v={candidate:$("i_c").value.trim(),role:$("i_r").value.trim(),hr:$("i_h").value,location:$("i_l").value.trim(),date:$("i_d").value,time:$("i_t").value,status:"Scheduled"};
+  if(!v.candidate||!v.date||!v.time||!v.location)return toast("Fill candidate, location, date and time");
+  if(!db)return toast("Not connected yet");
+  try{const r=db.collection("interviews").doc();v.id=r.id;v.createdAt=new Date().toISOString();await r.set(v);
+    ["i_c","i_r","i_l","i_d","i_t"].forEach(i=>$(i).value="");toast("Interview added")}
+  catch(err){toast("Could not save: "+(err.message||err.code||"error"))}
+};
+$("c_add").onclick=async()=>{
+  const v={name:$("c_n").value.trim(),phone:$("c_p").value.trim(),hr:$("c_h").value,outcome:$("c_o").value,notes:$("c_t").value.trim(),at:new Date().toISOString()};
+  if(!v.name)return toast("Enter candidate name");
+  if(!db)return toast("Not connected yet");
+  try{const r=db.collection("calls").doc();v.id=r.id;await r.set(v);
+    ["c_n","c_p","c_t"].forEach(i=>$(i).value="");toast("Call logged")}
+  catch(err){toast("Could not save: "+(err.message||err.code||"error"))}
+};
+
+function saveIcs(list){
+  list=list.filter(Boolean).filter(i=>i.status==="Scheduled");
+  if(!list.length)return toast("No scheduled interviews to add");
+  const z=s=>s.replace(/[-:]/g,"");
+  const ev=list.map(i=>{
+    const st=new Date(i.date+"T"+i.time),en=new Date(st.getTime()+36e5);
+    const f=d=>d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+"T"+pad(d.getUTCHours())+pad(d.getUTCMinutes())+"00Z";
+    const t=s=>String(s).replace(/[\\;,]/g,"\\$&").replace(/\n/g," ");
+    const al=(tr,d)=>"BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:"+d+"\r\nTRIGGER:"+tr+"\r\nEND:VALARM\r\n";
+    return "BEGIN:VEVENT\r\nUID:"+i.id+"@hrdesk\r\nDTSTAMP:"+f(new Date())+"\r\nDTSTART:"+f(st)+"\r\nDTEND:"+f(en)+
+      "\r\nSUMMARY:"+t("Interview: "+i.candidate+" ("+i.role+")")+"\r\nLOCATION:"+t(i.location)+"\r\nDESCRIPTION:"+t("HR: "+i.hr)+"\r\n"+
+      al("-P1D","Interview tomorrow: "+t(i.candidate))+al("-PT2H","Interview today in 2 hours: "+t(i.candidate))+"END:VEVENT\r\n"});
+  const data="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//HR Desk//EN\r\n"+ev.join("")+"END:VCALENDAR\r\n";
+  dl("hr-interviews.ics",data,"text/calendar");toast("Saved – open it to add to your calendar");
+}
+$("ics_me").onclick=()=>saveIcs(ivs.filter(i=>i.hr===me));
+$("ics_all").onclick=()=>saveIcs(ivs);
+
+function notifyDue(){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  const today=ymd(new Date());
+  ivs.filter(i=>i.hr===me&&i.status==="Scheduled").forEach(i=>{
+    const d=dayDiff(i.date);if(d!==0&&d!==1)return;
+    const k="n_"+i.id+"_"+today;
+    try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1")}catch(e){}
+    new Notification(d===0?"Interview today":"Interview tomorrow",{body:i.candidate+" · "+fmtT(i.time)+" · "+i.location});
+  });
+}
+$("notif").onclick=async()=>{
+  if(!("Notification" in window))return toast("Not supported on this browser – use the calendar option");
+  const p=await Notification.requestPermission();toast(p==="granted"?"Notifications on":"Notifications blocked");notifyDue()};
+
+$("signin").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{$("lerr").textContent="Sign-in failed: "+(e.code||e.message)});
+$("signout").onclick=()=>signOut(auth).then(()=>location.reload());
+let started=false;
+onAuthStateChanged(auth,u=>{
+  if(!u){db=null;$("login").classList.remove("hide");return}
+  const em=(u.email||"").toLowerCase();
+  if(!ALLOWED.includes(em)){$("lerr").textContent=em+" is not on the HR list.";signOut(auth);return}
+  $("lerr").textContent="";$("login").classList.add("hide");
+  const n=HR.find(x=>em.startsWith(x.toLowerCase()));
+  if(n){me=n;["me","i_h","c_h","r_h"].forEach(i=>$(i).value=n)}
+  db=makeDb();
+  if(started)return;started=true;
+  const err=()=>{$("live").textContent="sync error"};
+  db.collection("interviews").onSnapshot(s=>{ivs=s.docs.map(d=>d.data());$("live").textContent="● live";render();notifyDue()},err);
+  db.collection("calls").onSnapshot(s=>{cls=s.docs.map(d=>d.data());render()},err);
+  db.collection("recordings").onSnapshot(s=>{const cut=Date.now()-30*864e5;recs=[];
+    s.docs.forEach(d=>{const r=d.data();if(new Date(r.at).getTime()<cut){if(r.id)db.collection("recordings").doc(r.id).delete().catch(()=>{})}else recs.push(r)});render()},err);
+});
+render();
+setInterval(()=>{render();notifyDue()},60000);
+</script>
+</body>
+</html>
